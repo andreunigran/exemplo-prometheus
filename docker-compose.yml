@@ -1,0 +1,31 @@
+services:
+  app:
+    build: ./app
+    container_name: minha_app
+    ports:
+      - "8080:8080"
+    networks:
+      - monitoramento
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - monitoramento
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - app
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    networks:
+      - monitoramento
+    depends_on:
+      - prometheus
+networks:
+  monitoramento:
+    driver: bridge
